@@ -20,7 +20,7 @@ Animação de apuração de votos em tempo real para a premiação **Melhores do
 | Tecla | Ação |
 | --- | --- |
 | Espaço | Inicia a apuração |
-| ← → | Troca de categoria |
+| ← → | Troca de categoria (também pelas setas ‹ › ao lado do seletor e nas laterais da tela) |
 | F | Tela cheia |
 | H | Oculta ou mostra os botões |
 | C | Abre "Configurar apuração" |

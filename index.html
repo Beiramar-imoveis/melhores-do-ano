@@ -175,6 +175,15 @@ button,input,select,textarea{font:inherit}
 #ctl{position:fixed;top:0;left:0;right:0;height:var(--bar);padding:0 clamp(16px,5vw,96px);display:flex;gap:8px;justify-content:flex-end;align-items:center;overflow-x:auto;transition:opacity .4s;z-index:6}
 body.clean{--bar:0px}
 body.clean #ctl{display:none}
+.btn.nav{width:44px;padding:0;font-size:24px;line-height:1}
+.side{position:fixed;top:50%;z-index:5;width:48px;height:96px;margin-top:-48px;border:0;border-radius:999px;background:#fff;color:var(--navy);box-shadow:0 6px 20px #00224626;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s,transform .2s;display:grid;place-items:center;font:300 40px/1 "DM Sans",system-ui,sans-serif}
+.side span{margin-top:-6px}
+#sPrev{left:max(8px,calc(2.5vw - 24px))}
+#sNext{right:max(8px,calc(2.5vw - 24px))}
+body.mv .side,.side:focus-visible{opacity:.92;pointer-events:auto}
+.side:hover{transform:scale(1.06)}
+.side:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+body.running .side,body.cfgOn .side,body.introOn .side,body.revealOn .side{opacity:0!important;pointer-events:none!important}
 #bShow{display:none;position:fixed;top:10px;right:10px;z-index:7;opacity:0;transition:opacity .4s}
 body.clean #bShow{display:block}
 body.clean.mv #bShow,#bShow:hover,#bShow:focus-visible{opacity:1}
@@ -190,9 +199,13 @@ body.running #ctl:hover{opacity:1}
 #suspense.on~#ctl #sync{color:#fff}
 </style>
 <button class="btn" id="bShow">Mostrar botões</button>
+<button class="side" id="sPrev" aria-label="Categoria anterior"><span>‹</span></button>
+<button class="side" id="sNext" aria-label="Próxima categoria"><span>›</span></button>
 <div id="ctl">
   <span id="sync">Conectando…</span>
+  <button class="btn nav" id="bPrev" aria-label="Categoria anterior" title="Categoria anterior (←)">‹</button>
   <select id="selCat" aria-label="Categoria ativa"></select>
+  <button class="btn nav" id="bNext" aria-label="Próxima categoria" title="Próxima categoria (→)">›</button>
   <button class="btn" id="bOpen">Abertura</button>
   <button class="btn" id="bCfg">Configurar apuração</button>
   <button class="btn" id="bFs">Tela cheia</button>
@@ -536,6 +549,8 @@ $('bCancel').onclick=()=>$('cfg').classList.remove('on');
 $('bCfg').onclick=openCfg;$('bGo').onclick=start;$('bReset').onclick=reset;
 $('selCat').addEventListener('change',e=>{if(state==='run'){e.target.value=cur;return}cur=+e.target.value;saveLocal();reset()});
 const go=d=>{if(state==='run')return;cur=(cur+d+DEF.length)%DEF.length;saveLocal();reset()};
+$('bPrev').onclick=()=>go(-1);$('bNext').onclick=()=>go(1);$('sPrev').onclick=()=>go(-1);$('sNext').onclick=()=>go(1);
+setInterval(()=>{const b=document.body.classList;b.toggle('cfgOn',$('cfg').classList.contains('on'));b.toggle('introOn',introOn());b.toggle('revealOn',$('suspense').classList.contains('on'))},250);
 const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 $('bFs').onclick=fs;
 const hide=()=>{document.body.classList.toggle('clean');setTimeout(()=>{if(state==='idle')layout(rows.map((_,i)=>i));else if(state==='done')render(1)},50)};
