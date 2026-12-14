@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Apuração ao vivo</title>
-<meta name="claude:search" content="Animação de apuração de votos em tempo real para a premiação Melhores do Ano: os indicados de cada categoria disputam a liderança em barras azuis que se reordenam enquanto as urnas são apuradas, até a revelação do vencedor com confete. Cada categoria tem uma tela de configuração com os votos de cada indicado e o vencedor, salvos para todos que acessam. Visual em azul-marinho, azul vivo e branco texturizado, com faixa de ilustrações, no estilo de telão de cerimônia de premiação.">
+<meta name="claude:search" content="Animação de apuração de votos em tempo real para a premiação Melhores do Ano: os indicados de cada categoria disputam a liderança em barras azuis que se reordenam enquanto as urnas são apuradas, até a revelação do vencedor com confete. Cada categoria tem uma tela de configuração com os votos de cada indicado; vencedor, 2º e 3º lugar são calculados pelos votos e salvos para todos que acessam. Visual em azul-marinho, azul vivo e branco texturizado, com faixa de ilustrações, no estilo de telão de cerimônia de premiação.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
 <style>
@@ -252,6 +252,9 @@ body.running #ctl:hover{opacity:1}
 #alert{margin:0;font-size:14px;color:var(--warn);font-weight:500;min-height:1.2em}
 #alert.ok{color:#15803d}
 #cfg .two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+#winBox{display:grid;gap:6px;align-content:end;font-size:14px;color:var(--dim)}
+#winTxt b{color:var(--navy);font-size:16px}
+#cfg #winLbl[hidden]{display:none}
 #cfg .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #cfg .hint{font-size:13px;color:var(--dim);margin:0}
 </style>
@@ -267,11 +270,11 @@ body.running #ctl:hover{opacity:1}
       <div id="sum"></div>
     </div>
     <div class="two">
-      <label>Vencedor(a) da categoria<select id="iWin"></select></label>
+      <div id="winBox"><span id="winTxt"></span><label id="winLbl" hidden>Desempate: quem vence?<select id="iWin"></select></label></div>
       <label>Duração da animação (s)<input id="iDur" type="number" min="8" max="120"></label>
     </div>
     <p id="alert"></p>
-    <p class="hint">As porcentagens são calculadas pelos votos. Em caso de empate, o critério é a decisão dos sócios e da Diretoria: informe aqui quem venceu. A animação só inicia com votos lançados e vencedor informado, e o vencedor precisa estar entre os mais votados.</p>
+    <p class="hint">O vencedor, o 2º e o 3º lugar são calculados automaticamente pelos votos. Só em caso de empate no 1º lugar aparece um campo para informar quem vence, conforme a decisão dos sócios e da Diretoria.</p>
     <div class="acts">
       <button type="button" class="btn" id="bCancel">Fechar</button>
       <button type="submit" class="btn pri" id="bSave">Salvar categoria</button>
@@ -362,11 +365,9 @@ function check(c){
   const tot=c.nom.reduce((a,x)=>a+x.v,0);
   if(!tot)return{err:'Votos ainda não lançados nesta categoria.',tot};
   const max=Math.max(...c.nom.map(x=>x.v)),tops=c.nom.filter(x=>x.v===max).map(x=>x.n);
-  if(!c.win)return{err:tops.length>1?'Empate entre '+tops.join(', ')+': informe o vencedor definido pelos sócios e Diretoria.':'Vencedor ainda não informado.',tot,tops};
-  const w=c.nom.find(x=>x.n===c.win);
-  if(!w)return{err:'O vencedor informado não está entre os indicados.',tot,tops};
-  if(w.v<max)return{err:'O vencedor informado não é o mais votado ('+tops.join(', ')+' tem mais votos).',tot,tops};
-  return{ok:true,tot,tops,tie:tops.length>1};
+  if(tops.length===1)return{ok:true,tot,tops,tie:false,win:tops[0]};
+  if(tops.includes(c.win))return{ok:true,tot,tops,tie:true,win:c.win};
+  return{err:'Empate em '+fmt(max)+' votos entre '+tops.join(' e ')+': escolha quem vence (decisão dos sócios e da Diretoria).',tot,tops,tie:true};
 }
 
 const board=$('board');
@@ -440,6 +441,7 @@ function start(){
   if(state==='done')reset();
   C=getCat(cur);const k=check(C);
   if(!k.ok){showMsg(k.err);return}
+  C.win=k.win;
   showMsg('');{const W=C.nom.find(x=>x.n===C.win);if(W&&W.f){const p=new Image();p.src=srcOf(W.f)}}
   plan();state='run';document.body.classList.add('running');
   $('live').classList.remove('off');$('liveTxt').textContent='Apuração ao vivo';
@@ -510,17 +512,21 @@ function refreshForm(){
   const c=readForm(),tot=c.nom.reduce((a,x)=>a+x.v,0),max=Math.max(0,...c.nom.map(x=>x.v));
   const rs=[...$('nomList').querySelectorAll('.nr:not(.hd)')];
   rs.forEach(r=>{const v=Math.max(0,Math.floor(+r.querySelector('.v').value||0));r.querySelector('.p').textContent=tot?fmtP(v/tot*100):'–';r.classList.toggle('top',tot>0&&v===max)});
-  const sel=$('iWin').value,names=[...new Set(c.nom.map(x=>x.n))];
-  $('iWin').innerHTML='<option value="">— a definir —</option>'+names.map(n=>`<option${n===sel?' selected':''}>${esc(n)}</option>`).join('');
+  const sel=$('iWin').value,tops=tot?[...new Set(c.nom.filter(x=>x.v===max).map(x=>x.n))]:[];
+  const tie=tops.length>1;$('winLbl').hidden=!tie;
+  $('iWin').innerHTML=tie?'<option value="">— escolha —</option>'+tops.map(n=>`<option${n===sel?' selected':''}>${esc(n)}</option>`).join(''):'';
+  if(!tie)$('iWin').value='';
+  const sorted=[...c.nom].filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  $('winTxt').innerHTML=!tot?'Vencedor(a): aguardando votos':tie?`Empate no 1º lugar entre <b>${tops.map(esc).join(' e ')}</b>`:`Vencedor(a): <b>${esc(tops[0])}</b>`+(sorted[1]?` · 2º ${esc(sorted[1].n)}`:'')+(sorted[2]?` · 3º ${esc(sorted[2].n)}`:'');
   $('sum').innerHTML=`Total da categoria: <b>${fmt(tot)}</b> votos · ${c.nom.length} indicados`;
-  const k=check(c),a=$('alert');a.textContent=k.ok?(k.tie?'Pronto. Empate no topo, desempate informado.':'Pronto para a apuração.'):k.err;a.className=k.ok?'ok':'';
+  const k=check(c),a=$('alert');a.textContent=k.ok?(k.tie?'Pronto. Empate no 1º lugar, desempate informado.':'Pronto para a apuração.'):k.err;a.className=k.ok?'ok':'';
 }
 function loadEd(i){
   ed=i;dirty=false;const c=getCat(i);$('iSel').value=i;
   $('fNo').textContent='Categoria '+String(i+1).padStart(2,'0');$('fTitle').textContent=c.l1+' '+c.l2;
   $('nomList').innerHTML='<div class="nr hd"><span>Foto</span><span>Indicado</span><span>Cargo ou área</span><span>Votos</span><span style="text-align:right">%</span><span></span></div>'+c.nom.map(nomRow).join('');
-  $('iWin').innerHTML=`<option>${esc(c.win)}</option>`;$('iWin').value=c.win;
-  refreshForm();$('iWin').value=c.win;refreshForm();
+  $('iWin').innerHTML=c.win?`<option>${esc(c.win)}</option>`:'';$('iWin').value=c.win;
+  refreshForm();
 }
 function openCfg(){
   if(state==='run')return;
