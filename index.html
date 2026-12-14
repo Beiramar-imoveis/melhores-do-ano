@@ -118,6 +118,10 @@ button,input,select,textarea{font:inherit}
 #wPc{color:var(--dim);font-size:clamp(13px,1.4vw,18px);opacity:0;transition:opacity 1s 1.6s}
 #wRun{display:flex;flex-wrap:wrap;gap:clamp(12px,2vw,28px);margin-top:clamp(4px,1vh,12px);padding-top:clamp(10px,1.8vh,20px);border-top:1px solid #c9d6ec;opacity:0;transform:translateY(10px);transition:opacity .9s 2.1s,transform .9s 2.1s}
 #wRun:empty{display:none}
+#wRedo{justify-self:start;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--mist);background:#fff;color:var(--navy);font:500 14px/1 "DM Sans",system-ui,sans-serif;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s}
+body.mv #winner.on #wRedo,#wRedo:focus-visible{opacity:1;pointer-events:auto}
+body.running #wRedo{opacity:0!important;pointer-events:none!important}
+#wRedo:hover{border-color:var(--blue)}
 .ru{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 220px}
 .ru i{flex:none;width:clamp(44px,4.6vw,72px);aspect-ratio:1;border-radius:50% 0 50% 50%;background:var(--mist) center/cover no-repeat;display:grid;place-items:center;color:#fff;font:800 clamp(14px,1.4vw,20px)/1 "DM Sans",system-ui,sans-serif;font-style:normal}
 .ru i.ini{background:var(--navy)}
@@ -146,6 +150,7 @@ button,input,select,textarea{font:inherit}
     <div id="wSpon">Um oferecimento: <i class="olx" role="img" aria-label="Grupo OLX"></i></div>
     <div id="wPc"></div>
     <div id="wRun"></div>
+    <button type="button" id="wRedo">↻ Refazer apuração desta categoria</button>
   </div>
   </div>
   <div class="band"></div>
@@ -205,7 +210,7 @@ body.clean.mv #bShow,#bShow:hover,#bShow:focus-visible{opacity:1}
 body.running #ctl{opacity:0}
 body.running #ctl:hover{opacity:1}
 .btn,#selCat{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--mist);background:#fff;color:var(--navy);cursor:pointer;font-weight:500;font-size:14px}
-#selCat{max-width:260px}
+#selCat{max-width:330px}
 .btn:hover,#selCat:hover{border-color:var(--blue)}
 .btn.pri{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
 .btn:disabled{opacity:.5;cursor:default}
@@ -359,9 +364,9 @@ Daniel Reis — Lançamentos | Taguatinga`]
 // Estado: banco compartilhado (quando disponível) ou navegador
 const LK='apuracao-melhores-v3';
 let assets=null;const srcOf=f=>!f?'':/^data:image\//.test(f)||/^fotos\//.test(f)?f:'/_blob/'+encodeURIComponent(f);
-let local={},remote={},db=null,cur=0,dur=28;
-try{const s=JSON.parse(localStorage.getItem(LK)||'{}');local=s.cats||{};cur=s.cur||0;dur=s.dur||28}catch(e){}
-const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify({cats:local,cur,dur}))}catch(e){}};
+let local={},remote={},db=null,cur=0,dur=28,done={},locked=false;
+try{const s=JSON.parse(localStorage.getItem(LK)||'{}');local=s.cats||{};cur=s.cur||0;dur=s.dur||28;done=s.done||{}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify({cats:local,cur,dur,done}))}catch(e){}};
 const getCat=i=>{const d=DEF[i],r=remote[d.id]||local[d.id];return r&&Array.isArray(r.nom)?{...d,nom:r.nom.map(x=>({n:String(x.n||''),r:String(x.r||''),v:Math.max(0,Math.floor(+x.v||0)),f:String(x.f||'')||PHOTO[String(x.n||'').normalize('NFC')]||''})),win:String(r.win||'')}:{...d,nom:d.nom.map(x=>({...x}))}};
 function check(c){
   const tot=c.nom.reduce((a,x)=>a+x.v,0);
@@ -375,7 +380,7 @@ function check(c){
 const board=$('board');
 let lastKey='',lastT=0,C,rows=[],raf=0,state='idle',timers=[],keys,finalS,ro=[];
 function fillSel(){
-  $('selCat').innerHTML=DEF.map((d,i)=>{const c=getCat(i),k=check(c);return`<option value="${i}"${i===cur?' selected':''}>${k.ok?'✓ ':''}${String(i+1).padStart(2,'0')}. ${esc(d.l1+' '+d.l2)}</option>`}).join('');
+  $('selCat').innerHTML=DEF.map((d,i)=>{const c=getCat(i),k=check(c);return`<option value="${i}"${i===cur?' selected':''}>${k.ok?'✓ ':''}${String(i+1).padStart(2,'0')}. ${esc(d.l1+' '+d.l2)}${done[d.id]&&k.ok?' · premiada':''}</option>`}).join('');
 }
 function build(){
   C=getCat(cur);
@@ -437,9 +442,26 @@ function reset(){
   $('suspense').classList.remove('on');$('winner').classList.remove('on');
   $('live').classList.add('off');$('liveTxt').textContent='Aguardando apuração';$('bGo').textContent='Iniciar apuração';
   stopFx();fillSel();build();lastKey='';lastT=0;render(0);showMsg('');
+  locked=false;clearTimeout(redoT);redoT=0;$('wRedo').textContent='↻ Refazer apuração desta categoria';
+  if(done[DEF[cur].id])showLocked();
+}
+function showLocked(){
+  C=getCat(cur);const k=check(C);if(!k.ok)return false;
+  C.win=k.win;const tot=C.nom.reduce((a,x)=>a+x.v,0);finalS=C.nom.map(x=>x.v/tot);
+  state='done';locked=true;render(1);
+  const w=C.nom.findIndex(x=>x.n===C.win);rows.forEach((r,i)=>r.el.classList.toggle('out',i!==w));
+  fillWinner(k);$('winner').classList.add('on');
+  $('liveTxt').textContent='Categoria premiada';$('bGo').textContent='Refazer apuração';
+  return true;
+}
+let redoT=0;
+function redo(){
+  const b=$('bGo'),wb=$('wRedo');
+  if(!redoT){redoT=setTimeout(()=>{redoT=0;b.textContent='Refazer apuração';wb.textContent='↻ Refazer apuração desta categoria'},4000);b.textContent='Confirmar: refazer?';wb.textContent='Clique de novo para confirmar: a apuração desta categoria recomeça do zero';return}
+  clearTimeout(redoT);redoT=0;delete done[DEF[cur].id];saveLocal();reset();
 }
 function start(){
-  if(state==='run')return;
+  if(state==='run'||locked)return;
   if(state==='done')reset();
   C=getCat(cur);const k=check(C);
   if(!k.ok){showMsg(k.err);return}
@@ -452,12 +474,8 @@ function start(){
   raf=requestAnimationFrame(tick);
 }
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
-function finish(k){
-  state='done';$('liveTxt').textContent='Apuração encerrada';$('live').classList.add('off');
+function fillWinner(k){
   const w=C.nom.findIndex(x=>x.n===C.win),W=C.nom[w];
-  later(()=>rows.forEach((r,i)=>r.el.classList.toggle('out',i!==w)),900);
-  later(()=>$('suspense').classList.add('on'),2500);
-  later(()=>{
     const pm=W.n.trim().match(/^(.*?)\s*(\([^)]*\))$/),main=pm?pm[1]:W.n.trim();
     const parts=main.split(/\s+/),first=parts.length>1?parts.shift():'',rest=parts.join(' ');
     $('wName').innerHTML=(first?esc(first):'')+`<b>${esc(rest)}</b>`+(pm?`<span class="ld">${esc(pm[2])}</span>`:'');
@@ -474,10 +492,17 @@ function finish(k){
       const ph=x.f?`<i style="background-image:url(&quot;${esc(srcOf(x.f))}&quot;)"></i>`:`<i class="ini">${esc(x.n.split(/\s+/).filter(Boolean).slice(0,2).map(c=>c[0]).join('').toUpperCase())}</i>`;
       return `<div class="ru">${ph}<div><small>${k+2}º LUGAR${tie?' · EMPATE':''}</small><b>${(m=>m?`${esc(m[1])}<em>${esc(m[2])}</em>`:esc(x.n))(x.n.match(/^(.*?)\s*(\([^)]*\))$/))}</b><span>${fmtP(totv?x.v/totv*100:0)} · ${fmt(x.v)} ${x.v===1?'voto':'votos'}</span></div></div>`;
     }).join('');
-    $('winner').classList.add('on');
+}
+function finish(k){
+  state='done';$('liveTxt').textContent='Apuração encerrada';$('live').classList.add('off');
+  const w=C.nom.findIndex(x=>x.n===C.win),W=C.nom[w];
+  later(()=>rows.forEach((r,i)=>r.el.classList.toggle('out',i!==w)),900);
+  later(()=>$('suspense').classList.add('on'),2500);
+  later(()=>{fillWinner(k);    $('winner').classList.add('on');
   },5600);
   later(()=>{$('suspense').classList.remove('on');burst()},6300);
-  later(()=>{document.body.classList.remove('running');$('bGo').textContent='Nova apuração'},7200);
+  done[C.id]=true;locked=true;saveLocal();fillSel();
+  later(()=>{document.body.classList.remove('running');$('bGo').textContent='Refazer apuração'},7200);
 }
 
 // Confete nas cores do projeto
@@ -573,7 +598,7 @@ $('f').addEventListener('submit',async e=>{
   $('bSave').disabled=false;
 });
 $('bCancel').onclick=()=>$('cfg').classList.remove('on');
-$('bCfg').onclick=openCfg;$('bGo').onclick=start;$('bReset').onclick=reset;
+$('bCfg').onclick=openCfg;$('bGo').onclick=()=>locked?redo():start();$('wRedo').onclick=redo;$('bReset').onclick=reset;
 $('selCat').addEventListener('change',e=>{if(state==='run'){e.target.value=cur;return}cur=+e.target.value;saveLocal();reset()});
 const go=d=>{if(state==='run')return;cur=(cur+d+DEF.length)%DEF.length;saveLocal();reset()};
 $('bPrev').onclick=()=>go(-1);$('bNext').onclick=()=>go(1);$('sPrev').onclick=()=>go(-1);$('sNext').onclick=()=>go(1);
