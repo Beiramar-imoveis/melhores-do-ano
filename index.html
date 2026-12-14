@@ -110,6 +110,7 @@ button,input,select,textarea{font:inherit}
 #wIn hr{margin:0;border:0;border-top:2px solid var(--navy);width:100%;transform-origin:left;transform:scaleX(0);transition:transform 1s .2s}
 #wName{margin:0;font-size:clamp(40px,6.6vw,120px);line-height:.95;letter-spacing:-.035em;color:var(--navy);font-weight:400;opacity:0;transform:translateY(30px) scale(.96);transition:all 1s cubic-bezier(.2,1.3,.4,1) .5s}
 #wName b{display:block;color:var(--blue);font-weight:800}
+#wName .ld{display:block;font-size:.34em;line-height:1.2;letter-spacing:0;color:var(--navy);font-weight:500;margin-top:.35em}
 #wRole{color:var(--dim);font-size:clamp(14px,1.7vw,22px);opacity:0;transition:opacity 1s 1s}
 #wCat{color:var(--navy);font-weight:500;font-size:clamp(14px,1.9vw,26px);letter-spacing:.3em;opacity:0;transition:opacity 1s 1.2s}
 #wSpon{display:none;align-items:center;gap:.6em;color:var(--navy);font-size:clamp(13px,1.4vw,19px);opacity:0;transition:opacity 1s 1.4s}
@@ -122,7 +123,8 @@ button,input,select,textarea{font:inherit}
 .ru i.ini{background:var(--navy)}
 .ru div{min-width:0}
 .ru small{display:block;color:var(--blue);font-weight:700;font-size:clamp(11px,1vw,14px);letter-spacing:.12em}
-.ru b{display:block;color:var(--navy);font-weight:500;font-size:clamp(15px,1.6vw,22px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ru b{display:block;color:var(--navy);font-weight:500;font-size:clamp(15px,1.6vw,22px);line-height:1.15}
+.ru b em{display:block;font-style:normal;font-weight:400;font-size:.72em;color:var(--dim)}
 .ru span{display:block;color:var(--dim);font-size:clamp(11px,1vw,14px)}
 #winner.on #wRun{opacity:1;transform:none}
 #winner.on hr{transform:none}
@@ -283,71 +285,69 @@ const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('pt-BR');
 const fmtP=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PHOTO={"Alexandre Berford": "fotos/alexandre-berford.jpg", "Anne Félix": "fotos/anne-felix.jpg", "Bruno Eduardo": "fotos/bruno-eduardo.jpg", "Carla Sousa": "fotos/carla-sousa.jpg", "Daniel Reis": "fotos/daniel-reis.jpg", "Daniele Souza": "fotos/daniele-souza.jpg", "Deivid": "fotos/deivid-francisco.jpg", "Deliane Fernandes": "fotos/deralucia-fernandes.jpg", "Dóris": "fotos/doris-oliveira.jpg", "Edelin Cristina": "fotos/edelin-cristina.jpg", "Elisabeth Pontes": "fotos/elizabeth-pontes.jpg", "Fabíola": "fotos/fabiola-de-paul.jpg", "Fábio Félix": "fotos/fabio-felix.jpg", "Felício Tavares": "fotos/felicio-tavares.jpg", "Fernanda Naves": "fotos/fernanda-naves.jpg", "Gabriela Moraes": "fotos/gabriela-moraes.jpg", "Guilherme Landeiro": "fotos/guilherme-landeiro.jpg", "Hendy Santos": "fotos/hendy-santos.jpg", "Isabella Mathne": "fotos/isabella-mathne.jpg", "Isaque Martins": "fotos/isaque-martins.jpg", "João Pedro": "fotos/joao-pedro.jpg", "Jocelene Cavalcante": "fotos/jocelene-cavalcante.jpg", "Laura Tosta": "fotos/laura-tosta.jpg", "Laynara Carvalho": "fotos/laynara-carvalho.jpg", "Leôncio Mundim": "fotos/leoncio-mundim.jpg", "Lucas Yan": "fotos/lucas-yan.jpg", "Neide": "fotos/lucineide-souza.jpg", "Lúcio Flávio": "fotos/lucio-flavio.jpg", "Marcelo Miranda": "fotos/marcelo-miranda.jpg", "Marcos Viana": "fotos/marcos-viana.jpg", "Maria Carolina": "fotos/maria-carolina.jpg", "Marina": "fotos/marina-alves.jpg", "Marina Melo": "fotos/marina-melo.jpg", "Matheus Aires": "fotos/matheus-aires.jpg", "Michelle Rocha": "fotos/michele-rocha.jpg", "Naiara Dias": "fotos/naiara-dias.jpg", "Nídia Barros": "fotos/nidia-barros.jpg", "Pamella Braúna": "fotos/pamella-brauna.jpg", "Paula Teixeira": "fotos/paula-teixeira.jpg", "Rayssa Aquino": "fotos/rayssa-aquino.jpg", "Renata Soares": "fotos/renata-soares.jpg", "Sara Ribeiro": "fotos/sara-ribeiro.jpg", "Sara Stefany": "fotos/sara-stefany.jpg", "Sheyla": "fotos/sheyla-vilkenia.jpg", "Tadeu Labanca": "fotos/tadeu-labanca.jpg", "Taynara Marques": "fotos/taynara-marques.jpg", "Thainara Cruz": "fotos/thainara-cruz.jpg", "Thiálita Delfino": "fotos/thialita-delfino.jpg", "Victor Borges": "fotos/victor-borges.jpg", "Virgínia Clímaco": "fotos/virginia-climaco.jpg", "Vitor Teixeira": "fotos/vitor-teixeira.jpg", "Vitória Lustosa": "fotos/vitoria-lustosa.jpg"};
+const PHOTO={"João Pedro": "fotos/joao-pedro.jpg", "Laura Tosta": "fotos/laura-tosta.jpg", "Hendy Santos": "fotos/hendy-santos.jpg", "Isaque Martins": "fotos/isaque-martins.jpg", "Thiálita Delfino": "fotos/thialita-delfino.jpg", "Matheus Aires": "fotos/matheus-aires.jpg", "Gabriela Moraes": "fotos/gabriela-moraes.jpg", "Felício Tavares": "fotos/felicio-tavares.jpg", "Isabella Mathne": "fotos/isabella-mathne.jpg", "Fábio Félix": "fotos/fabio-felix.jpg", "Vitor Teixeira": "fotos/vitor-teixeira.jpg", "Lucas Yan": "fotos/lucas-yan.jpg", "Paula Teixeira": "fotos/paula-teixeira.jpg", "Carla Sousa": "fotos/carla-sousa.jpg", "Thainara Cruz": "fotos/thainara-cruz.jpg", "Bruno Eduardo": "fotos/bruno-eduardo.jpg", "Rayssa Aquino": "fotos/rayssa-aquino.jpg", "Marina Alves": "fotos/marina-alves.jpg", "Lucineide Souza": "fotos/lucineide-souza.jpg", "Naiara Dias": "fotos/naiara-dias.jpg", "Deivid Francisco": "fotos/deivid-francisco.jpg", "Elizabeth Pontes": "fotos/elizabeth-pontes.jpg", "Édelin Cristina": "fotos/edelin-cristina.jpg", "Jocelene Cavalcante": "fotos/jocelene-cavalcante.jpg", "Sheyla": "fotos/sheyla-vilkenia.jpg", "Sara Stefany": "fotos/sara-stefany.jpg", "Dóris Oliveira": "fotos/doris-oliveira.jpg", "Fabíola de Paula": "fotos/fabiola-de-paul.jpg", "Pamella Braúna": "fotos/pamella-brauna.jpg", "Guilherme Landeiro": "fotos/guilherme-landeiro.jpg", "Vitória Lustosa": "fotos/vitoria-lustosa.jpg", "Taynara Marques": "fotos/taynara-marques.jpg", "Maria Carolina": "fotos/maria-carolina.jpg", "Nídia Barros": "fotos/nidia-barros.jpg", "Fernanda Naves": "fotos/fernanda-naves.jpg", "Michelle Rocha": "fotos/michele-rocha.jpg", "Lúcio Flávio": "fotos/lucio-flavio.jpg", "Victor Borges": "fotos/victor-borges.jpg", "Daniele Souza": "fotos/daniele-souza.jpg", "Marcos Viana": "fotos/marcos-viana.jpg", "Laynara Carvalho": "fotos/laynara-carvalho.jpg", "Marina Melo": "fotos/marina-melo.jpg", "Leôncio Mundim": "fotos/leoncio-mundim.jpg", "Renata Soares": "fotos/renata-soares.jpg", "Deliane Fernandes": "fotos/deralucia-fernandes.jpg", "Marcelo Miranda": "fotos/marcelo-miranda.jpg", "Alexandre Berford": "fotos/alexandre-berford.jpg", "Tadeu Labanca": "fotos/tadeu-labanca.jpg", "Virgínia Clímaco": "fotos/virginia-climaco.jpg", "Anne Félix": "fotos/anne-felix.jpg", "Sara Ribeiro": "fotos/sara-ribeiro.jpg", "Daniel Reis": "fotos/daniel-reis.jpg"};
 const L=s=>s.split('\n').filter(Boolean).map(x=>{const[n,r]=x.split(' — ');return{n:n.trim(),r:(r||'').trim(),v:0,f:PHOTO[n.trim().normalize('NFC')]||''}});
 const DEF=[
-['Colaborador','Destaque do Ano',`Hendy Santos — Analista de Marketing
-João Pedro — Captação de Imóveis | Prontos
-Isaque Martins — Assessor de Locação
-Laura Tosta — Assistente de RH`],
+['Colaborador','Destaque do Ano',`João Pedro — Captação de Imóveis | Prontos
+Laura Tosta — Assistente de RH
+Hendy Santos — Analista de Marketing
+Isaque Martins — Assessor de Locação`],
 ['Alta','Performance',`Thiálita Delfino — Coordenadora de Sales Ops (SDR de Lançamentos e Prontos, Captação e Qualidade)
-Felício Tavares — Supervisor Administrativo de Locação
-Isabella Mathne — Supervisora Comercial de Locação
+Matheus Aires — Coordenação de Produtos | Lançamentos
 Gabriela Moraes — Administrativo de Locação
-Matheus Aires — Coordenação de Produtos | Lançamentos`],
-['Liderança','Inspiradora',`Lucas Yan — Gerente de Locação
+Felício Tavares — Supervisor Administrativo de Locação
+Isabella Mathne — Supervisora Comercial de Locação`],
+['Liderança','Inspiradora',`Fábio Félix — Superintendente de Lançamentos | Regional Águas Claras
 Vitor Teixeira — Diretoria
-Fábio Félix — Superintendente de Lançamentos | Regional Águas Claras
+Lucas Yan — Gerente de Locação
 Paula Teixeira — Coordenadora Administrativa e Financeira
 Carla Sousa — Gerente de Marketing`],
-['Espírito','Beiramar',`Bruno Eduardo — Coordenador de Coworking (Recepção, Limpeza e Lojas)
-Thainara Cruz — Gerente de RH
-Neide — Analista Administrativa e Financeira
+['Espírito','Beiramar',`Thainara Cruz — Gerente de RH
+Bruno Eduardo — Coordenador de Coworking (Recepção, Limpeza e Lojas)
 Rayssa Aquino — Sales Ops (SDR de Lançamentos)
-Marina — Coworking (Recepção, Limpeza e Lojas)`],
+Marina Alves — Coworking (Recepção, Limpeza e Lojas)
+Lucineide Souza — Analista Administrativa e Financeira`],
 ['Energia que','Contagia',`Naiara Dias — Analista de RH
-Deivid — Motoboy | Coworking (Recepção, Limpeza e Lojas)
-Edelin Cristina — Coordenação de Produtos | Lançamentos
-Elisabeth Pontes — Corretora de Lançamentos | Águas Claras
-Sheyla — Limpeza | Coworking (Recepção, Limpeza e Lojas)`],
-['Nos Bastidores do','Sucesso',`Sheyla — Limpeza | Coworking (Recepção, Limpeza e Lojas)
-Pamella Braúna — Secretaria de Vendas | Lançamentos
+Deivid Francisco — Motoboy | Coworking (Recepção, Limpeza e Lojas)
+Elizabeth Pontes — Corretora de Lançamentos | Águas Claras
+Édelin Cristina — Coordenação de Produtos | Lançamentos`],
+['Nos Bastidores do','Sucesso',`Jocelene Cavalcante — Sales Ops (SDR de Lançamentos)
+Sheyla — Limpeza | Coworking (Recepção, Limpeza e Lojas)
 Sara Stefany — Sales Ops (SDR de Prontos)
-Jocelene Cavalcante — Sales Ops (SDR de Lançamentos)
-Dóris — Recepção | Coworking (Recepção, Limpeza e Lojas)
-Fabíola — Recepção | Coworking (Recepção, Limpeza e Lojas)`],
-['Equipe','Destaque do Ano',`Equipe Coworking — Bruno Eduardo · Recepção, Limpeza e Lojas
-Equipe Sales Ops — Thiálita Delfino · SDR de Lançamentos e Prontos, Captação e Qualidade
-Equipe Águia — Marcelo Miranda · Lançamentos | Taguatinga
-Equipe Marketing — Carla Sousa · Grupo Beiramar
-Equipe RH — Thainara Cruz · Grupo Beiramar
-Equipe GOAT — Daniel Reis · Lançamentos | Taguatinga
-Equipe Administrativo de Locação — Felício Tavares · Locação | Taguatinga
-Equipe 300 — Tadeu Labanca · Lançamentos | Águas Claras
-Equipe Fênix — Virgínia Clímaco · Lançamentos | Águas Claras`],
+Dóris Oliveira — Recepção | Coworking (Recepção, Limpeza e Lojas)
+Fabíola de Paula — Recepção | Coworking (Recepção, Limpeza e Lojas)
+Pamella Braúna — Secretaria de Vendas | Lançamentos`],
+['Equipe','Destaque do Ano',`Equipe Coworking (Bruno Eduardo) — Recepção, Limpeza e Lojas
+Equipe Sales Ops (Thiálita Delfino) — SDR de Lançamentos e Prontos, Captação e Qualidade
+Equipe RH (Thainara Cruz) — Grupo Beiramar
+Equipe Águia (Marcelo Miranda) — Lançamentos | Taguatinga
+Equipe Administrativo de Locação (Felício Tavares) — Locação | Taguatinga
+Equipe Fênix (Virgínia Clímaco) — Lançamentos | Águas Claras
+Equipe GOAT (Daniel Reis) — Lançamentos | Taguatinga
+Equipe 300 (Tadeu Labanca) — Lançamentos | Águas Claras
+Equipe Marketing (Carla Sousa) — Grupo Beiramar`],
 ['Revelação do','Ano',`Guilherme Landeiro — BRM Asset
+Vitória Lustosa — Social Media | Marketing
 Taynara Marques — Captação de Imóveis | Prontos
-Maria Carolina — Administrativo de Locação | Taguatinga
-Vitória Lustosa — Social Media | Marketing`],
-['Corretor do','Ano',`Lúcio Flávio — Prontos | Águas Claras
-Nídia Barros — Prontos | Águas Claras
+Maria Carolina — Administrativo de Locação | Taguatinga`],
+['Corretor do','Ano',`Nídia Barros — Prontos | Plano Piloto
 Fernanda Naves — Lançamentos | Taguatinga
-Marcos Viana — Lançamentos | Plano Piloto
-Deliane Fernandes — Prontos | Taguatinga
-Victor Borges — Prontos | Taguatinga
-Laynara Carvalho — Lançamentos | Águas Claras
 Michelle Rocha — Lançamentos | Taguatinga
-Daniele Souza — Lançamentos | Taguatinga
+Lúcio Flávio — Prontos | Águas Claras
+Victor Borges — Prontos | Taguatinga
+Daniele Souza — Lançamentos | Águas Claras
+Marcos Viana — Lançamentos | Plano Piloto
+Laynara Carvalho — Lançamentos | Águas Claras
+Marina Melo — Lançamentos | Águas Claras
 Leôncio Mundim — Prontos | Plano Piloto
-Marina Melo — Lançamentos
-Renata Soares — Prontos | Águas Claras`],
-['Gerente','do Ano',`Alexandre Berford — Prontos | Taguatinga
-Marcelo Miranda — Lançamentos | Taguatinga
-Sara Ribeiro — Prontos | Plano Piloto
+Renata Soares — Prontos | Águas Claras
+Deliane Fernandes — Prontos | Taguatinga`],
+['Gerente','do Ano',`Marcelo Miranda — Lançamentos | Taguatinga
+Alexandre Berford — Prontos | Taguatinga
 Tadeu Labanca — Lançamentos | Águas Claras
 Virgínia Clímaco — Lançamentos | Águas Claras
 Anne Félix — Lançamentos | Águas Claras
-Adriano Fernandes — Lançamentos | Plano Piloto
+Sara Ribeiro — Prontos | Plano Piloto
 Daniel Reis — Lançamentos | Taguatinga`]
 ].map(([l1,l2,t],i)=>({id:'c'+String(i+1).padStart(2,'0'),l1,l2,nom:L(t),win:'',sp:i===2||i===9}));
 
@@ -454,8 +454,9 @@ function finish(k){
   later(()=>rows.forEach((r,i)=>r.el.classList.toggle('out',i!==w)),900);
   later(()=>$('suspense').classList.add('on'),2500);
   later(()=>{
-    const parts=W.n.trim().split(/\s+/),first=parts.length>1?parts.shift():'',rest=parts.join(' ');
-    $('wName').innerHTML=(first?esc(first):'')+`<b>${esc(rest)}</b>`;
+    const pm=W.n.trim().match(/^(.*?)\s*(\([^)]*\))$/),main=pm?pm[1]:W.n.trim();
+    const parts=main.split(/\s+/),first=parts.length>1?parts.shift():'',rest=parts.join(' ');
+    $('wName').innerHTML=(first?esc(first):'')+`<b>${esc(rest)}</b>`+(pm?`<span class="ld">${esc(pm[2])}</span>`:'');
     $('wRole').textContent=W.r;
     const ph=$('wPh');ph.innerHTML='';
     if(W.f){const im=new Image();im.alt=W.n;im.src=srcOf(W.f);ph.appendChild(im)}
@@ -467,7 +468,7 @@ function finish(k){
     $('wRun').innerHTML=runs.map((x,k)=>{
       const tie=runs.some((y,j)=>j!==k&&y.v===x.v);
       const ph=x.f?`<i style="background-image:url(&quot;${esc(srcOf(x.f))}&quot;)"></i>`:`<i class="ini">${esc(x.n.split(/\s+/).filter(Boolean).slice(0,2).map(c=>c[0]).join('').toUpperCase())}</i>`;
-      return `<div class="ru">${ph}<div><small>${k+2}º LUGAR${tie?' · EMPATE':''}</small><b>${esc(x.n)}</b><span>${fmtP(totv?x.v/totv*100:0)} · ${fmt(x.v)} ${x.v===1?'voto':'votos'}</span></div></div>`;
+      return `<div class="ru">${ph}<div><small>${k+2}º LUGAR${tie?' · EMPATE':''}</small><b>${(m=>m?`${esc(m[1])}<em>${esc(m[2])}</em>`:esc(x.n))(x.n.match(/^(.*?)\s*(\([^)]*\))$/))}</b><span>${fmtP(totv?x.v/totv*100:0)} · ${fmt(x.v)} ${x.v===1?'voto':'votos'}</span></div></div>`;
     }).join('');
     $('winner').classList.add('on');
   },5600);
