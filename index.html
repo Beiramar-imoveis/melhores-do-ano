@@ -115,6 +115,16 @@ button,input,select,textarea{font:inherit}
 #wSpon{display:none;align-items:center;gap:.6em;color:var(--navy);font-size:clamp(13px,1.4vw,19px);opacity:0;transition:opacity 1s 1.4s}
 #winner.on #wSpon{opacity:1}
 #wPc{color:var(--dim);font-size:clamp(13px,1.4vw,18px);opacity:0;transition:opacity 1s 1.6s}
+#wRun{display:flex;flex-wrap:wrap;gap:clamp(12px,2vw,28px);margin-top:clamp(4px,1vh,12px);padding-top:clamp(10px,1.8vh,20px);border-top:1px solid #c9d6ec;opacity:0;transform:translateY(10px);transition:opacity .9s 2.1s,transform .9s 2.1s}
+#wRun:empty{display:none}
+.ru{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 220px}
+.ru i{flex:none;width:clamp(44px,4.6vw,72px);aspect-ratio:1;border-radius:50% 0 50% 50%;background:var(--mist) center/cover no-repeat;display:grid;place-items:center;color:#fff;font:800 clamp(14px,1.4vw,20px)/1 "DM Sans",system-ui,sans-serif;font-style:normal}
+.ru i.ini{background:var(--navy)}
+.ru div{min-width:0}
+.ru small{display:block;color:var(--blue);font-weight:700;font-size:clamp(11px,1vw,14px);letter-spacing:.12em}
+.ru b{display:block;color:var(--navy);font-weight:500;font-size:clamp(15px,1.6vw,22px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ru span{display:block;color:var(--dim);font-size:clamp(11px,1vw,14px)}
+#winner.on #wRun{opacity:1;transform:none}
 #winner.on hr{transform:none}
 #winner.on #wName{opacity:1;transform:none}
 #winner.on #wRole,#winner.on #wCat,#winner.on #wPc{opacity:1}
@@ -133,6 +143,7 @@ button,input,select,textarea{font:inherit}
     <div id="wCat"></div>
     <div id="wSpon">Um oferecimento: <i class="olx" role="img" aria-label="Grupo OLX"></i></div>
     <div id="wPc"></div>
+    <div id="wRun"></div>
   </div>
   </div>
   <div class="band"></div>
@@ -451,6 +462,13 @@ function finish(k){
     else{const sp=document.createElement('span');sp.textContent=W.n.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();ph.appendChild(sp)}
     $('wCat').textContent=(C.l1+' '+C.l2).toUpperCase();
     $('wPc').textContent=fmtP(finalS[w]*100)+' dos votos · '+fmt(W.v)+(W.v===1?' voto':' votos')+(k.tie?' · empate decidido pelos sócios e Diretoria':'');
+    const totv=C.nom.reduce((a,x)=>a+x.v,0);
+    const runs=C.nom.filter((x,i)=>i!==w).sort((a,b)=>b.v-a.v).slice(0,2);
+    $('wRun').innerHTML=runs.map((x,k)=>{
+      const tie=runs.some((y,j)=>j!==k&&y.v===x.v);
+      const ph=x.f?`<i style="background-image:url(&quot;${esc(srcOf(x.f))}&quot;)"></i>`:`<i class="ini">${esc(x.n.split(/\s+/).filter(Boolean).slice(0,2).map(c=>c[0]).join('').toUpperCase())}</i>`;
+      return `<div class="ru">${ph}<div><small>${k+2}º LUGAR${tie?' · EMPATE':''}</small><b>${esc(x.n)}</b><span>${fmtP(totv?x.v/totv*100:0)} · ${fmt(x.v)} ${x.v===1?'voto':'votos'}</span></div></div>`;
+    }).join('');
     $('winner').classList.add('on');
   },5600);
   later(()=>{$('suspense').classList.remove('on');burst()},6300);
