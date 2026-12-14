@@ -176,11 +176,42 @@ body.running #wRedo{opacity:0!important;pointer-events:none!important}
 #spBar{width:min(260px,50vw);height:3px;border-radius:9px;background:#ffffff26;overflow:hidden}
 #spBar i{display:block;height:100%;width:0;background:#eef5ff}
 #spons.run #spBar i{width:100%;transition:width var(--spd,5s) linear}
+.intro .hintk{}
+#fim{grid-template-rows:var(--band) 1fr var(--band);z-index:7}
+#fim .mid2{gap:clamp(14px,3vh,32px)}
+#fim .logo{width:min(26vw,320px);color:#fff}
+#fim h2{margin:0;font-weight:400;font-size:clamp(22px,2.8vw,42px);letter-spacing:-.01em;text-align:center}
+#fimList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.2vh,12px) clamp(24px,4vw,64px);width:min(1100px,100%)}
+#fimList li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid #ffffff26;padding:6px 0;font-size:clamp(13px,1.25vw,18px);min-width:0}
+#fimList span{color:#eef5ffaa;white-space:nowrap}
+#fimList b{font-weight:700;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fimList li.pend b{font-weight:400;color:#eef5ff77}
+#fimActs{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
+body.mv #fimActs,#fimActs:focus-within{opacity:1;pointer-events:auto}
+.go.ghost{background:transparent;color:#fff;border:1px solid #ffffff66;box-shadow:none;font-weight:500}
+.go.ghost:hover{border-color:#fff}
+#bZerar.arm{background:#fff;color:#b42318;border-color:#fff;font-weight:700}
+#fimMsg{margin:0;min-height:1.2em;font-size:14px;color:#eef5ffcc}
+@media(max-width:700px){#fimList{grid-template-columns:1fr}}
 .intro .hintk{font-size:13px;color:#eef5ff99}
 </style>
 <div id="splash" class="intro">
   <div class="band"></div>
   <div class="mid2"><i class="logo" role="img" aria-label="Beiramar 45 anos"></i><button class="go" id="bIntro">Iniciar apuração</button></div>
+  <div class="band"></div>
+</div>
+<div id="fim" class="intro off">
+  <div class="band"></div>
+  <div class="mid2">
+    <i class="logo" role="img" aria-label="Beiramar 45 anos"></i>
+    <h2>Obrigado! Parabéns aos premiados</h2>
+    <ul id="fimList"></ul>
+    <div id="fimActs">
+      <button class="go ghost" id="bFimBack">‹ Voltar às categorias</button>
+      <button class="go ghost" id="bZerar">Zerar apuração de todas as categorias</button>
+    </div>
+    <p id="fimMsg" role="status"></p>
+  </div>
   <div class="band"></div>
 </div>
 <div id="spons" class="intro off">
@@ -600,9 +631,26 @@ $('f').addEventListener('submit',async e=>{
 $('bCancel').onclick=()=>$('cfg').classList.remove('on');
 $('bCfg').onclick=openCfg;$('bGo').onclick=()=>locked?redo():start();$('wRedo').onclick=redo;$('bReset').onclick=reset;
 $('selCat').addEventListener('change',e=>{if(state==='run'){e.target.value=cur;return}cur=+e.target.value;saveLocal();reset()});
-const go=d=>{if(state==='run')return;cur=(cur+d+DEF.length)%DEF.length;saveLocal();reset()};
+const fimOn=()=>!$('fim').classList.contains('off');
+function showFim(){
+  if(state==='run')return;
+  $('fimList').innerHTML=DEF.map((d,i)=>{const c=getCat(i),k=check(c),ok=done[d.id]&&k.ok;
+    return `<li class="${ok?'':'pend'}"><span>${esc(d.l1+' '+d.l2)}</span><b>${ok?esc(k.win):'a revelar'}</b></li>`}).join('');
+  $('fimMsg').textContent='';disarmZ();$('fim').classList.remove('off');
+}
+const hideFim=()=>{$('fim').classList.add('off');disarmZ()};
+let zT=0;
+function disarmZ(){clearTimeout(zT);zT=0;const b=$('bZerar');b.classList.remove('arm');b.textContent='Zerar apuração de todas as categorias'}
+function zerar(){
+  const b=$('bZerar');
+  if(!zT){b.classList.add('arm');b.textContent='Confirmar: zerar todas as revelações?';zT=setTimeout(disarmZ,5000);return}
+  disarmZ();done={};cur=0;saveLocal();hideFim();reset();
+  clearTimeout(spT);$('spons').classList.add('off');$('splash').classList.remove('off');$('bIntro').focus();
+}
+$('bZerar').onclick=zerar;$('bFimBack').onclick=()=>{hideFim();reset()};
+const go=d=>{if(state==='run')return;if(d>0&&cur===DEF.length-1){showFim();return}cur=(cur+d+DEF.length)%DEF.length;saveLocal();reset()};
 $('bPrev').onclick=()=>go(-1);$('bNext').onclick=()=>go(1);$('sPrev').onclick=()=>go(-1);$('sNext').onclick=()=>go(1);
-setInterval(()=>{const b=document.body.classList;b.toggle('cfgOn',$('cfg').classList.contains('on'));b.toggle('introOn',introOn());b.toggle('revealOn',$('suspense').classList.contains('on'))},250);
+setInterval(()=>{const b=document.body.classList;b.toggle('cfgOn',$('cfg').classList.contains('on'));b.toggle('introOn',introOn()||fimOn());b.toggle('revealOn',$('suspense').classList.contains('on'))},250);
 const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 $('bFs').onclick=fs;
 const hide=()=>{document.body.classList.toggle('clean');setTimeout(()=>{if(state==='idle')layout(rows.map((_,i)=>i));else if(state==='done')render(1)},50)};
@@ -616,6 +664,7 @@ $('bIntro').onclick=toSpons;
 $('bOpen').onclick=()=>{if(state==='run')return;clearTimeout(spT);$('spons').classList.add('off');$('splash').classList.remove('off');$('bIntro').focus()};
 addEventListener('keydown',e=>{
   if($('cfg').classList.contains('on')){if(e.key==='Escape')$('cfg').classList.remove('on');return}
+  if(fimOn()){if(e.key==='ArrowLeft'||e.key==='Escape'){hideFim();reset()}else if(e.key==='f'||e.key==='F')fs();return}
   if(introOn()){if(e.code==='Space'||e.key==='Enter'){e.preventDefault();(!$('splash').classList.contains('off')?toSpons:toMain)()}else if(e.key==='f'||e.key==='F')fs();return}
   if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
   if(e.code==='Space'){e.preventDefault();start()}
