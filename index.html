@@ -167,7 +167,12 @@ body.running #wRedo{opacity:0!important;pointer-events:none!important}
 #splash{grid-template-rows:var(--band) 1fr var(--band)}
 #spons{grid-template-rows:1fr var(--band)}
 .intro .mid2{display:grid;place-items:center;align-content:center;gap:clamp(24px,5vh,56px);padding:24px}
-#splash .logo{width:min(56vw,720px);color:#fff}
+#lock{display:flex;align-items:center;gap:clamp(20px,3.2vw,52px);color:#fff}
+#lockT{font-weight:700;font-size:clamp(40px,6vw,96px);line-height:.98;letter-spacing:-.025em}
+#lockT span{display:block;font-weight:400}
+#lockBar{display:block;width:2px;align-self:stretch;background:#ffffffb3;border-radius:2px}
+#lock .logo{width:clamp(220px,32vw,520px);color:#fff}
+@media(max-width:700px){#lock{flex-direction:column}#lockBar{width:60%;height:2px;align-self:center}}
 .go{min-height:52px;padding:0 30px;border-radius:999px;border:0;background:#fff;color:var(--navy);font:700 clamp(15px,1.4vw,18px) "DM Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px #0003;transition:transform .2s,opacity .4s}
 .go:hover{transform:translateY(-2px)}
 .go:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -200,7 +205,7 @@ body.mv #fimActs,#fimActs:focus-within{opacity:1;pointer-events:auto}
 </style>
 <div id="splash" class="intro">
   <div class="band"></div>
-  <div class="mid2"><i class="logo" role="img" aria-label="Beiramar 45 anos"></i><button class="go" id="bIntro">Iniciar apuração</button></div>
+  <div class="mid2"><div id="lock" role="img" aria-label="Melhores do Ano | Beiramar 45 anos"><div id="lockT">Melhores<span>do Ano</span></div><i id="lockBar"></i><i class="logo"></i></div><button class="go" id="bIntro">Iniciar apuração</button></div>
   <div class="band"></div>
 </div>
 <div id="fim" class="intro off">
