@@ -123,6 +123,9 @@ body.mv #winner.on #wRedo,#wRedo:focus-visible{opacity:1;pointer-events:auto}
 body.running #wRedo{opacity:0!important;pointer-events:none!important}
 #wRedo:hover{border-color:var(--blue)}
 .ru{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 220px}
+#wRun.p4 .ru{flex-basis:180px;gap:10px}
+#wRun.p4 .ru i{width:clamp(40px,3.8vw,60px)}
+#wRun.p4 .ru b{font-size:clamp(14px,1.35vw,19px)}
 .ru i{flex:none;width:clamp(44px,4.6vw,72px);aspect-ratio:1;border-radius:50% 0 50% 50%;background:var(--mist) center/cover no-repeat;display:grid;place-items:center;color:#fff;font:800 clamp(14px,1.4vw,20px)/1 "DM Sans",system-ui,sans-serif;font-style:normal}
 .ru i.ini{background:var(--navy)}
 .ru div{min-width:0}
@@ -390,7 +393,7 @@ Virgínia Clímaco — Lançamentos | Águas Claras
 Anne Félix — Lançamentos | Águas Claras
 Sara Ribeiro — Prontos | Plano Piloto
 Daniel Reis — Lançamentos | Taguatinga`]
-].map(([l1,l2,t],i)=>({id:'c'+String(i+1).padStart(2,'0'),l1,l2,nom:L(t),win:'',sp:i===2||i===9}));
+].map(([l1,l2,t],i)=>({id:'c'+String(i+1).padStart(2,'0'),l1,l2,nom:L(t),win:'',sp:i===2||i===9,places:i===8?4:3}));
 
 // Estado: banco compartilhado (quando disponível) ou navegador
 const LK='apuracao-melhores-v3';
@@ -517,7 +520,8 @@ function fillWinner(k){
     $('wCat').textContent=(C.l1+' '+C.l2).toUpperCase();
     $('wPc').textContent=fmtP(finalS[w]*100)+' dos votos · '+fmt(W.v)+(W.v===1?' voto':' votos')+(k.tie?' · empate decidido pelos sócios e Diretoria':'');
     const totv=C.nom.reduce((a,x)=>a+x.v,0);
-    const runs=C.nom.filter((x,i)=>i!==w).sort((a,b)=>b.v-a.v).slice(0,2);
+    const runs=C.nom.filter((x,i)=>i!==w).sort((a,b)=>b.v-a.v).slice(0,(C.places||3)-1);
+    $('wRun').classList.toggle('p4',(C.places||3)>3);
     $('wRun').innerHTML=runs.map((x,k)=>{
       const tie=runs.some((y,j)=>j!==k&&y.v===x.v);
       const ph=x.f?`<i style="background-image:url(&quot;${esc(srcOf(x.f))}&quot;)"></i>`:`<i class="ini">${esc(x.n.split(/\s+/).filter(Boolean).slice(0,2).map(c=>c[0]).join('').toUpperCase())}</i>`;
