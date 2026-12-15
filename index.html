@@ -57,7 +57,7 @@ button,input,select,textarea{font:inherit}
 .row.lead .rk{color:var(--blue)}
 .mid{display:grid;gap:calc(var(--rh)*.06)}
 .nm{font-weight:500;font-size:clamp(13px,calc(var(--rh)*.29),32px);line-height:1.1;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nm small{font-weight:400;color:var(--dim);font-size:.62em;margin-left:.6em}
+.nm small{font-weight:400;color:var(--dim);font-size:max(12px,.62em);margin-left:.6em}
 .row.lead .nm{font-weight:700}
 .trk{height:clamp(6px,calc(var(--rh)*.15),20px);background:#dde5f1;border-radius:99px;overflow:hidden}
 .bar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--mist),var(--cyan))}
@@ -65,7 +65,8 @@ button,input,select,textarea{font:inherit}
 .nums{text-align:right;font-variant-numeric:tabular-nums}
 .pc{font-weight:800;font-size:clamp(14px,calc(var(--rh)*.36),42px);line-height:1;color:var(--navy);letter-spacing:-.02em}
 .vt{color:var(--dim);font-size:clamp(10px,calc(var(--rh)*.13),14px)}
-#board.tight .vt,#board.tight .nm small{display:none}
+#board.tight .vt{display:none}
+#board.tight .nm small{font-size:max(11px,.7em)}
 .row.out{opacity:.22;filter:grayscale(1)}
 #msg{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:var(--dim);font-size:clamp(15px,1.6vw,20px)}
 #msg.on{display:grid}
@@ -133,6 +134,7 @@ body.running #wRedo{opacity:0!important;pointer-events:none!important}
 .ru b{display:block;color:var(--navy);font-weight:500;font-size:clamp(15px,1.6vw,22px);line-height:1.15}
 .ru b em{display:block;font-style:normal;font-weight:400;font-size:.72em;color:var(--dim)}
 .ru span{display:block;color:var(--dim);font-size:clamp(11px,1vw,14px)}
+.ru span.rr{color:var(--navy);opacity:.8;line-height:1.25;margin-top:1px}
 #winner.on #wRun{opacity:1;transform:none}
 #winner.on hr{transform:none}
 #winner.on #wName{opacity:1;transform:none}
@@ -187,7 +189,8 @@ body.running #wRedo{opacity:0!important;pointer-events:none!important}
 #fimList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.2vh,12px) clamp(24px,4vw,64px);width:min(1100px,100%)}
 #fimList li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid #ffffff26;padding:6px 0;font-size:clamp(13px,1.25vw,18px);min-width:0}
 #fimList span{color:#eef5ffaa;white-space:nowrap}
-#fimList b{font-weight:700;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fimList b{font-weight:700;text-align:right;min-width:0}
+#fimList b em{display:block;font-style:normal;font-weight:400;font-size:.78em;color:#eef5ffaa}
 #fimList li.pend b{font-weight:400;color:#eef5ff77}
 #fimActs{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
 body.mv #fimActs,#fimActs:focus-within{opacity:1;pointer-events:auto}
@@ -525,7 +528,7 @@ function fillWinner(k){
     $('wRun').innerHTML=runs.map((x,k)=>{
       const tie=runs.some((y,j)=>j!==k&&y.v===x.v);
       const ph=x.f?`<i style="background-image:url(&quot;${esc(srcOf(x.f))}&quot;)"></i>`:`<i class="ini">${esc(x.n.split(/\s+/).filter(Boolean).slice(0,2).map(c=>c[0]).join('').toUpperCase())}</i>`;
-      return `<div class="ru">${ph}<div><small>${k+2}º LUGAR${tie?' · EMPATE':''}</small><b>${(m=>m?`${esc(m[1])}<em>${esc(m[2])}</em>`:esc(x.n))(x.n.match(/^(.*?)\s*(\([^)]*\))$/))}</b><span>${fmtP(totv?x.v/totv*100:0)} · ${fmt(x.v)} ${x.v===1?'voto':'votos'}</span></div></div>`;
+      return `<div class="ru">${ph}<div><small>${k+2}º LUGAR${tie?' · EMPATE':''}</small><b>${(m=>m?`${esc(m[1])}<em>${esc(m[2])}</em>`:esc(x.n))(x.n.match(/^(.*?)\s*(\([^)]*\))$/))}</b>${x.r?`<span class="rr">${esc(x.r)}</span>`:''}<span>${fmtP(totv?x.v/totv*100:0)} · ${fmt(x.v)} ${x.v===1?'voto':'votos'}</span></div></div>`;
     }).join('');
 }
 function finish(k){
@@ -639,7 +642,7 @@ const fimOn=()=>!$('fim').classList.contains('off');
 function showFim(){
   if(state==='run')return;
   $('fimList').innerHTML=DEF.map((d,i)=>{const c=getCat(i),k=check(c),ok=done[d.id]&&k.ok;
-    return `<li class="${ok?'':'pend'}"><span>${esc(d.l1+' '+d.l2)}</span><b>${ok?esc(k.win):'a revelar'}</b></li>`}).join('');
+    return `<li class="${ok?'':'pend'}"><span>${esc(d.l1+' '+d.l2)}</span><b>${ok?esc(k.win)+((r=>r?`<em>${esc(r)}</em>`:'')((c.nom.find(x=>x.n===k.win)||{}).r||'')):'a revelar'}</b></li>`}).join('');
   $('fimMsg').textContent='';disarmZ();$('fim').classList.remove('off');
 }
 const hideFim=()=>{$('fim').classList.add('off');disarmZ()};
